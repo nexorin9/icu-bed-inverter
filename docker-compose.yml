@@ -1,0 +1,52 @@
+# ICU床位需求约束反演优化器 - Docker Compose 配置
+version: '3.8'
+
+services:
+  icu-bed-inverter:
+    build: .
+    container_name: icu-bed-inverter
+    # 使用示例数据运行分析（正常场景）
+    command: >
+      --data /app/data/icu_admissions_2024.csv
+      --scenario normal
+      --output /app/output
+      --format both
+    volumes:
+      # 挂载输出目录以便在宿主机访问结果
+      - ./output:/app/output
+      # 挂载数据目录以便使用自定义数据
+      - ./data:/app/data:ro
+    environment:
+      - PYTHONUNBUFFERED=1
+
+  # 开发模式：交互式运行
+  icu-bed-inverter-dev:
+    build: .
+    container_name: icu-bed-inverter-dev
+    stdin_open: true
+    tty: true
+    command: python -m icu_bed_inverter --help
+    volumes:
+      - ./output:/app/output
+      - ./data:/app/data:ro
+    environment:
+      - PYTHONUNBUFFERED=1
+
+  # API 服务
+  icu-bed-inverter-api:
+    build: .
+    container_name: icu-bed-inverter-api
+    ports:
+      - "8000:8000"
+    command: uvicorn api.api:app --host 0.0.0.0 --port 8000 --reload
+    volumes:
+      - ./output:/app/output
+      - ./data:/app/data:ro
+    environment:
+      - PYTHONUNBUFFERED=1
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s

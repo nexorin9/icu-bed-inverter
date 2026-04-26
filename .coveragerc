@@ -1,0 +1,57 @@
+[run]
+# 源码目录
+source = src
+
+# 包含的模块（逗号分隔，支持 glob 模式）
+include = */src/*
+
+# 排除的模块和路径
+omit =
+    */tests/*
+    */__pycache__/*
+    */site-packages/*
+    */dist-packages/*
+    */venv/*
+    */.venv/*
+    */__init__.py
+
+# 覆盖率数据类型
+data_file = .coverage
+
+# branch 覆盖启用
+branch = True
+
+[report]
+# 精度
+precision = 2
+
+# 排除的模块（生成报告时）
+exclude_lines =
+    pragma: no cover
+    def __repr__
+    raise AssertionError
+    raise NotImplementedError
+    if __name__ == .__main__.:
+    if TYPE_CHECKING:
+    pass
+
+# 忽略的错误类型
+ignore_errors = True
+
+# 在失败时显示覆盖率为零的文件的详细信息
+show_missing = True
+
+# 报告格式
+format = markdown
+
+[html]
+# HTML 报告输出目录
+directory = htmlcov
+
+[xml]
+# XML 报告输出（供 CI 使用）
+output = coverage.xml
+
+[markdown]
+# Markdown 报告输出
+output = coverage.md

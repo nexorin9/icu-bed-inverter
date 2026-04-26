@@ -1,0 +1,118 @@
+# ICU床位需求约束反演优化器 - 默认配置
+#
+# 配置说明：
+# - 本文件为默认配置文件，可通过 --config 参数指定其他配置文件
+# - 支持 YAML 和 JSON 格式
+# - 配置项会与命令行参数合并，命令行参数优先
+
+# 求解器配置
+solver:
+  # 求解器超时时间（秒）
+  timeout_seconds: 60
+
+  # 床位搜索范围
+  beds_range_min: 5
+  beds_range_max: 200
+
+  # 启用 PuLP 备用求解器
+  enable_pulp_fallback: true
+
+  # 默认求解模式（standard/sensitivity/pareto）
+  default_mode: standard
+
+# 输出配置
+output:
+  # 默认输出格式（html/csv/both）
+  default_format: html
+
+  # 默认输出目录
+  default_dir: output
+
+  # 是否在输出文件名中包含时间戳
+  include_timestamp: true
+
+  # HTML 报告配置
+  html:
+    template: templates/report.html
+    title: ICU床位需求约束反演分析报告
+
+  # CSV 导出配置
+  csv:
+    encoding: utf-8-sig
+    delimiter: ","
+
+# 数据源配置
+data:
+  # 默认数据文件
+  default_data_file: data/icu_admissions_2024.csv
+
+  # 支持的文件格式
+  supported_formats:
+    - csv
+    - xlsx
+    - json
+
+  # 数据清洗配置
+  cleaning:
+    # 是否去除重复记录
+    remove_duplicates: true
+    # 是否填充缺失日期
+    fill_missing_dates: false
+    # 最大住院日限制（天）
+    max_los_days: 365
+
+# 可视化配置
+visualization:
+  # 图表库（echarts/matplotlib）
+  chart_library: echarts
+
+  # ECharts 配置
+  echarts:
+    theme: default
+    width: 800
+    height: 600
+    animation: true
+
+  # 调色板
+  color_palette:
+    - "#5470c6"
+    - "#91cc75"
+    - "#fac858"
+    - "#ee6666"
+    - "#73c0de"
+    - "#3ba272"
+    - "#fc8452"
+    - "#9a60b4"
+    - "#ea7ccc"
+
+  # 灵敏度分析图表配置
+  sensitivity:
+    # 床位数步进
+    bed_step: 5
+    # 住院日步进
+    los_step: 0.5
+    # 床位数分析范围
+    bed_range:
+      - 10
+      - 200
+    # 住院日分析范围
+    los_range:
+      - 3
+      - 15
+
+# 日志配置
+logging:
+  # 日志级别（DEBUG/INFO/WARNING/ERROR/CRITICAL）
+  level: INFO
+
+  # 日志目录
+  dir: logs
+
+  # 是否输出到控制台
+  console: true
+
+  # 是否输出到文件
+  file: true
+
+  # 保留的日志文件数量
+  max_files: 5

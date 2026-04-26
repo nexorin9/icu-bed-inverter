@@ -1,0 +1,45 @@
+# Environment
+.env
+venv/
+.venv/
+node_modules/
+
+# Data and outputs
+data/*.csv
+data/*.xlsx
+data/*.json
+data/sample_output/
+output/
+
+# Logs
+logs/
+*.log
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Build
+dist/
+build/
+coverage/
+*.egg-info/
+
+# Next.js / Nuxt
+.next/
+.nuxt/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Round metadata (not project files)
+score.json

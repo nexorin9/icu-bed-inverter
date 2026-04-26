@@ -1,0 +1,34 @@
+# OR-Tools CP-SAT 约束求解器
+or-tools>=9.4.0
+
+# PuLP 线性规划（备用求解器）
+pulp>=2.7.0
+
+# 数据处理
+pandas>=2.0.0
+openpyxl>=3.1.0
+
+# 可视化
+matplotlib>=3.7.0
+
+# HTML 报告生成
+jinja2>=3.1.0
+
+# 测试框架
+pytest>=7.4.0
+pytest-cov>=4.1.0
+
+# 终端彩色输出
+termcolor>=2.3.0
+tabulate>=0.9.0
+
+# 配置管理
+pyyaml>=6.0
+
+# PDF 导出
+weasyprint>=60.0
+
+# Web API 服务
+fastapi>=0.109.0
+uvicorn>=0.27.0
+python-multipart>=0.0.6

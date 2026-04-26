@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ project_name }} - 分析报告</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #5470c6 0%, #91cc75 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header .meta {
+            opacity: 0.9;
+            font-size: 0.9em;
+        }
+
+        .header .meta p {
+            margin: 5px 0;
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            color: #5470c6;
+            border-bottom: 2px solid #5470c6;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .card h3 {
+            color: #333;
+            margin: 15px 0 10px;
+            font-size: 1.1em;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .info-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #5470c6;
+        }
+
+        .info-item .label {
+            color: #666;
+            font-size: 0.85em;
+            margin-bottom: 5px;
+        }
+
+        .info-item .value {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        ul {
+            padding-left: 25px;
+        }
+
+        li {
+            margin: 8px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th {
+            background: #5470c6;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .chart-section {
+            margin: 30px 0;
+        }
+
+        .chart-section h3 {
+            color: #5470c6;
+            margin-bottom: 15px;
+        }
+
+        .chart-container {
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 15px;
+            background: white;
+        }
+
+        .chart-wrapper {
+            width: 100%;
+            height: 450px;
+        }
+
+        .recommendations {
+            background: #fff8e1;
+            border-left: 4px solid #fac858;
+            padding: 15px 15px 15px 20px;
+            margin: 15px 0;
+            border-radius: 0 5px 5px 0;
+        }
+
+        .recommendations li {
+            color: #666;
+        }
+
+        .findings-list {
+            background: #e8f4fd;
+            border-left: 4px solid #73c0de;
+            padding: 15px 15px 15px 20px;
+            margin: 15px 0;
+            border-radius: 0 5px 5px 0;
+        }
+
+        .findings-list li {
+            color: #333;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #999;
+            font-size: 0.85em;
+            margin-top: 30px;
+        }
+
+        .status-optimal {
+            color: #91cc75;
+            font-weight: bold;
+        }
+
+        .status-infeasible {
+            color: #ee6666;
+            font-weight: bold;
+        }
+
+        .scenario-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            background: #5470c6;
+            color: white;
+        }
+
+        .scenario-badge.high {
+            background: #ee6666;
+        }
+
+        .scenario-badge.emergency {
+            background: #fac858;
+            color: #333;
+        }
+
+        .scenario-badge.relaxed {
+            background: #91cc75;
+        }
+
+        @media (max-width: 768px) {
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                padding: 25px;
+            }
+
+            .header h1 {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 报告头部 -->
+        <div class="header">
+            <h1>{{ project_name }}</h1>
+            <div class="meta">
+                <p><strong>数据时间范围:</strong> {{ data_time_range }}</p>
+                <p><strong>数据来源:</strong> {{ data_source }}</p>
+                <p><strong>生成时间:</strong> {{ generation_time }}</p>
+            </div>
+        </div>
+
+        <!-- 关键指标概览 -->
+        <div class="card">
+            <h2>📊 关键指标概览</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="label">总入科人数</div>
+                    <div class="value">{{ basic_stats.get('total_admissions', 'N/A') }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="label">ICU总床位</div>
+                    <div class="value">{{ basic_stats.get('total_beds', 'N/A') }} 张</div>
+                </div>
+                <div class="info-item">
+                    <div class="label">平均住院日</div>
+                    <div class="value">{{ basic_stats.get('avg_los_overall', 'N/A') }} 天</div>
+                </div>
+                <div class="info-item">
+                    <div class="label">最长住院日</div>
+                    <div class="value">{{ basic_stats.get('max_los', 'N/A') }} 天</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 关键发现 -->
+        {% if key_findings %}
+        <div class="card">
+            <h2>🔍 关键发现</h2>
+            <ul class="findings-list">
+                {% for finding in key_findings %}
+                <li>{{ finding }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <!-- 场景分析结果 -->
+        {% if scenario_comparisons %}
+        <div class="card">
+            <h2>📈 场景分析结果</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>场景</th>
+                        <th>最低床位</th>
+                        <th>推荐床位</th>
+                        <th>预期利用率</th>
+                        <th>预期周转率</th>
+                        <th>平均住院日</th>
+                        <th>状态</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for comp in scenario_comparisons %}
+                    <tr>
+                        <td>
+                            {% if comp.scenario_name == 'normal' %}
+                            <span class="scenario-badge">{{ comp.scenario_name }}</span>
+                            {% elif comp.scenario_name in ['high', 'high_load'] %}
+                            <span class="scenario-badge high">{{ comp.scenario_name }}</span>
+                            {% elif comp.scenario_name == 'emergency' %}
+                            <span class="scenario-badge emergency">{{ comp.scenario_name }}</span>
+                            {% elif comp.scenario_name == 'relaxed' %}
+                            <span class="scenario-badge relaxed">{{ comp.scenario_name }}</span>
+                            {% else %}
+                            <span class="scenario-badge">{{ comp.scenario_name }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ comp.minimum_beds }} 张</td>
+                        <td><strong>{{ comp.recommended_beds }} 张</strong></td>
+                        <td>{{ comp.expected_utilization }}</td>
+                        <td>{{ comp.expected_turnover }}</td>
+                        <td>{{ comp.avg_los }} 天</td>
+                        <td>
+                            {% if comp.feasibility %}
+                            <span class="status-optimal">✓ 可行</span>
+                            {% else %}
+                            <span class="status-infeasible">✗ 不可行</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+
+        <!-- 整改建议 -->
+        {% if recommendations %}
+        <div class="card">
+            <h2>💡 整改建议</h2>
+            <div class="recommendations">
+                <ul>
+                    {% for rec in recommendations %}
+                    <li>{{ rec }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- 分析图表 -->
+        {% if charts %}
+        <div class="card">
+            <h2>📉 分析图表</h2>
+
+            {% if charts.bed_turnover %}
+            <div class="chart-section">
+                <h3>床位-周转率关系曲线</h3>
+                <div class="chart-container">
+                    <div id="chart_bed_turnover" class="chart-wrapper"></div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if charts.utilization_trend %}
+            <div class="chart-section">
+                <h3>床位利用率历史趋势</h3>
+                <div class="chart-container">
+                    <div id="chart_utilization_trend" class="chart-wrapper"></div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if charts.los_distribution %}
+            <div class="chart-section">
+                <h3>住院日分布</h3>
+                <div class="chart-container">
+                    <div id="chart_los_distribution" class="chart-wrapper"></div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if charts.admissions_discharges %}
+            <div class="chart-section">
+                <h3>月度入出科人数对比</h3>
+                <div class="chart-container">
+                    <div id="chart_admissions_discharges" class="chart-wrapper"></div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if charts.seasonality %}
+            <div class="chart-section">
+                <h3>季节性波动分析</h3>
+                <div class="chart-container">
+                    <div id="chart_seasonality" class="chart-wrapper"></div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if charts.pareto %}
+            <div class="chart-section">
+                <h3>帕累托前沿分析</h3>
+                <div class="chart-container">
+                    <div id="chart_pareto" class="chart-wrapper"></div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if charts.sensitivity %}
+            <div class="chart-section">
+                <h3>灵敏度分析</h3>
+                <div class="chart-container">
+                    <div id="chart_sensitivity" class="chart-wrapper"></div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if charts.cost_sensitivity %}
+            <div class="chart-section">
+                <h3>床位数-成本敏感性曲线</h3>
+                <div class="chart-container">
+                    <div id="chart_cost_sensitivity" class="chart-wrapper"></div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if charts.prediction_interval %}
+            <div class="chart-section">
+                <h3>在院患者预测区间（95%置信度）</h3>
+                <div class="chart-container">
+                    <div id="chart_prediction_interval" class="chart-wrapper"></div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if charts.tornado %}
+            <div class="chart-section">
+                <h3>多因素敏感性Tornado图</h3>
+                <div class="chart-container">
+                    <div id="chart_tornado" class="chart-wrapper"></div>
+                </div>
+            </div>
+            {% endif %}
+
+        </div>
+        {% endif %}
+
+        <div class="footer">
+            <p>{{ generated_by }}</p>
+            <p>本报告由系统自动生成，仅供决策参考</p>
+        </div>
+    </div>
+
+    <!-- 图表初始化脚本 -->
+    {% if charts %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化所有图表
+            {% if charts.bed_turnover %}
+            var chart_bed_turnover = echarts.init(document.getElementById('chart_bed_turnover'));
+            chart_bed_turnover.setOption({{ charts.bed_turnover | safe }});
+            {% endif %}
+
+            {% if charts.utilization_trend %}
+            var chart_utilization_trend = echarts.init(document.getElementById('chart_utilization_trend'));
+            chart_utilization_trend.setOption({{ charts.utilization_trend | safe }});
+            {% endif %}
+
+            {% if charts.los_distribution %}
+            var chart_los_distribution = echarts.init(document.getElementById('chart_los_distribution'));
+            chart_los_distribution.setOption({{ charts.los_distribution | safe }});
+            {% endif %}
+
+            {% if charts.admissions_discharges %}
+            var chart_admissions_discharges = echarts.init(document.getElementById('chart_admissions_discharges'));
+            chart_admissions_discharges.setOption({{ charts.admissions_discharges | safe }});
+            {% endif %}
+
+            {% if charts.seasonality %}
+            var chart_seasonality = echarts.init(document.getElementById('chart_seasonality'));
+            chart_seasonality.setOption({{ charts.seasonality | safe }});
+            {% endif %}
+
+            {% if charts.pareto %}
+            var chart_pareto = echarts.init(document.getElementById('chart_pareto'));
+            chart_pareto.setOption({{ charts.pareto | safe }});
+            {% endif %}
+
+            {% if charts.sensitivity %}
+            var chart_sensitivity = echarts.init(document.getElementById('chart_sensitivity'));
+            chart_sensitivity.setOption({{ charts.sensitivity | safe }});
+            {% endif %}
+
+            {% if charts.cost_sensitivity %}
+            var chart_cost_sensitivity = echarts.init(document.getElementById('chart_cost_sensitivity'));
+            chart_cost_sensitivity.setOption({{ charts.cost_sensitivity | safe }});
+            {% endif %}
+
+            {% if charts.prediction_interval %}
+            var chart_prediction_interval = echarts.init(document.getElementById('chart_prediction_interval'));
+            chart_prediction_interval.setOption({{ charts.prediction_interval | safe }});
+            {% endif %}
+
+            {% if charts.tornado %}
+            var chart_tornado = echarts.init(document.getElementById('chart_tornado'));
+            chart_tornado.setOption({{ charts.tornado | safe }});
+            {% endif %}
+
+            // 响应式调整
+            window.addEventListener('resize', function() {
+                {% if charts.bed_turnover %}chart_bed_turnover.resize();{% endif %}
+                {% if charts.utilization_trend %}chart_utilization_trend.resize();{% endif %}
+                {% if charts.los_distribution %}chart_los_distribution.resize();{% endif %}
+                {% if charts.admissions_discharges %}chart_admissions_discharges.resize();{% endif %}
+                {% if charts.seasonality %}chart_seasonality.resize();{% endif %}
+                {% if charts.pareto %}chart_pareto.resize();{% endif %}
+                {% if charts.sensitivity %}chart_sensitivity.resize();{% endif %}
+                {% if charts.cost_sensitivity %}chart_cost_sensitivity.resize();{% endif %}
+                {% if charts.prediction_interval %}chart_prediction_interval.resize();{% endif %}
+                {% if charts.tornado %}chart_tornado.resize();{% endif %}
+            });
+        });
+    </script>
+    {% endif %}
+</body>
+</html>
